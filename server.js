@@ -9,11 +9,20 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 
-// إعدادات الاتصال بقاعدة SQL Server
+// ================= Test Routes =================
+app.get("/", (req, res) => {
+  res.send("🚀 Server is running successfully on Railway!");
+});
+
+app.get("/api/test", (req, res) => {
+  res.json({ message: "Hello from Railway API" });
+});
+
+// ================= SQL Server Connection =================
 const config = {
   user: process.env.DB_USER || "we25",
   password: process.env.DB_PASS || "r1@25",
-  server: process.env.DB_HOST || "41.38.154.186", 
+  server: process.env.DB_HOST || "41.38.154.186",
   database: process.env.DB_NAME || "WEAS 2025 SQL",
   options: {
     encrypt: false,
@@ -23,7 +32,6 @@ const config = {
   requestTimeout: 30000,
 };
 
-// دالة عامة للاتصال
 async function connectDB() {
   try {
     if (!sql.pool) {
@@ -35,7 +43,9 @@ async function connectDB() {
   }
 }
 
-// 📌 1. Salaries & Additions
+// ================= Example API Endpoints =================
+
+// 1. Salaries & Additions
 app.post("/salaries_additions", async (req, res) => {
   const { empcode } = req.body;
   if (!empcode) return res.status(400).json({ error: "empcode is required" });
@@ -62,7 +72,7 @@ app.post("/salaries_additions", async (req, res) => {
   }
 });
 
-// 📌 2. Vacation
+// 2. Vacation
 app.post("/vacation", async (req, res) => {
   const { name } = req.body;
   if (!name) return res.status(400).json({ error: "name is required" });
@@ -79,9 +89,7 @@ app.post("/vacation", async (req, res) => {
     `;
 
     const data = result.recordset.map((r) => ({
-      Start_Date: r["Start_Date"]
-        ? r["Start_Date"].toISOString().split("T")[0]
-        : null,
+      Start_Date: r["Start_Date"] ? r["Start_Date"].toISOString().split("T")[0] : null,
       Period: r["Period"],
       Notes: r["Notes"],
     }));
@@ -93,7 +101,7 @@ app.post("/vacation", async (req, res) => {
   }
 });
 
-// 📌 3. Service Order
+// 3. Service Order
 app.post("/service_order", async (req, res) => {
   const { jobId } = req.body;
   if (!jobId) return res.status(400).json({ error: "jobId is required" });
@@ -137,5 +145,5 @@ app.post("/service_order", async (req, res) => {
 });
 
 // ================= Start Server =================
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 8080;
 app.listen(PORT, () => console.log(`✅ API running on port ${PORT}`));
